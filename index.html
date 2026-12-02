@@ -455,7 +455,7 @@ body.simple header h1,body.simple #bnav button.on{animation:none}
 </section></div>
 <div data-mod="food" data-tab="today"><section data-r="fd">
 <h2>🍽️ आज का खान-पान</h2>
-<div class="sub">आज जो खाया उस पर टैप करें — सेहतमंद चीज़ें हरे पलड़े में, जंक नारंगी पलड़े में जाएँगी। यहाँ कोई सही-गलत नहीं — बस अपनी आदत को देखना है।</div>
+<div class="sub">आज जो खाया उस पर टैप करें। यहाँ कोई सही-गलत नहीं — बस अपनी आदत को देखना है।</div>
 <div class="scn fdsc" id="fdsc"></div><div class="fdhd fdg">🥦 सेहतमंद</div><div class="chips fdt" id="fh"></div>
 <div class="fdhd fdj">🍟 जंक / बाहर का</div><div class="chips fdt" id="fj"></div>
 <input type="text" id="fo" style="margin-top:12px" placeholder="✍️ कुछ और खाया हो तो लिखें">
@@ -1162,14 +1162,14 @@ function scDraw(){if(!ME)return;try{
  if(el){const n=isNaN(h)?3:Math.min(14,Math.round(h)),pos=[[8,62],[22,30],[35,55],[48,20],[60,45],[72,70],[84,38],[15,80],[42,78],[66,15],[90,60],[28,12],[55,68],[78,82]];
   const face=q?['Tired face','Weary face','Neutral face','Relieved face','Sleeping face'][q-1]:'Sleeping face';
   el.innerHTML=pos.slice(0,n).map((p,i)=>`<i class="st" style="left:${p[0]}%;top:${p[1]*0.55}%;--star:url('${fe('Glowing star')}');animation-delay:${-i*0.37}s"></i>`).join('')+
-  `<i class="shoot"></i><img class="mn" src="${fe('Crescent moon')}" alt=""><img class="cl" src="${fe('Cloud')}" alt=""><img class="fc" src="${fe(face)}" alt="">`+(q>=3||!q?`<img class="zz" src="${fe('Zzz')}" alt=""><img class="zz b" src="${fe('Zzz')}" alt="">`:'')+
+  `<img class="mn" src="${fe('Crescent moon')}" alt=""><img class="cl" src="${fe('Cloud')}" alt=""><img class="fc" src="${fe(face)}" alt="">`+(q>=3||!q?`<img class="zz" src="${fe('Zzz')}" alt=""><img class="zz b" src="${fe('Zzz')}" alt="">`:'')+
   `<div class="hr">${isNaN(h)?'🌙':esc(tr('{n} घंटे',{n:h}))}<small>${esc(isNaN(h)?tr('कितनी देर सोए? नीचे चुनें — हर घंटे का एक तारा चमकेगा ✨'):h<6?tr('नींद कम रही — आज जल्दी सोने की कोशिश करें 🌙'):h<=9?tr('बढ़िया! अच्छी नींद मन को हल्का रखती है 😴'):tr('काफ़ी लंबी नींद — शरीर को आराम चाहिए था'))}</small></div>`}
  /* खाना */
  const fo=foodP((of(cur,'f')[0]||{}).text),fd=$('fdsc');
  if(fd){const prev=SCP.f||[],H=fo.h,J=fo.j,N=H.length,ang=i=>-90+i*360/Math.max(N,1);
-  const tl=Math.max(-16,Math.min(16,(J.length-N)*5)),it=(arr,def)=>arr.map(x=>`<i class="${prev.includes(x)?'':'nw'}" style="--g:url('${fe(FDI[x]||def)}')" title="${esc(tr(x))}"></i>`).join('');
-  const msg=!N&&!J.length?tr('आज का तराज़ू — नीचे जो खाया उस पर टैप करें ⚖️'):N>J.length?tr('सेहत का पलड़ा भारी! शाबाश 🥦'):N<J.length?tr('जंक का पलड़ा भारी — अगली बार एक फल या सलाद जोड़ें? 🍎'):tr('दोनों पलड़े बराबर — एक और सेहतमंद चीज़ से पलड़ा झुका दें 🌱');
-  fd.innerHTML=`<div class="tz" style="--t:${tl}deg"><div class="tzpost"></div><div class="tzbase"></div><div class="tzbeam"><b class="tzpiv"></b><div class="tzpan L"><div class="tzit">${it(H,'Fork and knife with plate')}</div><div class="tzbowl"><span>🥦 ${N}</span></div></div><div class="tzpan R"><div class="tzit">${it(J,'Takeout box')}</div><div class="tzbowl j"><span>🍟 ${J.length}</span></div></div></div></div><div class="tzmsg">${esc(msg)}</div>`;SCP.f=H.concat(J)}
+  fd.innerHTML=`<div class="thali">${H.map((x,i)=>{const a=ang(i)*Math.PI/180,r=N===1?0:33;return `<i class="${prev.includes(x)?'':'nw'}" style="left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%;--g:url('${fe(FDI[x]||'Fork and knife with plate')}')"></i>`}).join('')}${N?'':`<div class="tx">${esc(tr('आज की थाली — नीचे जो खाया उस पर टैप करें 🍛'))}</div>`}</div>`+
+  (J.length?`<div class="side">${J.map(x=>`<i class="${prev.includes(x)?'':'nw'}" style="--g:url('${fe(FDI[x]||'Takeout box')}')"></i>`).join('')}</div>`:'')+
+  (N||J.length?`<div class="fdbal"><span>🥗</span><div class="bar"><b style="width:${Math.round(N/(N+J.length)*100)}%"></b></div><span>🍟</span></div>`:'');SCP.f=H.concat(J)}
  /* पानी */
  const wn=+((of(cur,'wa')[0]||{}).text||0),wa=$('wasc');
  if(wa){const lv=Math.min(wn/8,1)*78+(wn?6:0),fish=Math.min(Math.floor(wn/2),4);
@@ -2414,66 +2414,6 @@ body[data-th] #fj button.on,#fj button.on{background:linear-gradient(180deg,#fed
 @keyframes fdpop{0%{transform:scale(.6)}100%{transform:scale(1.12)}}
 section[data-r="fd"] #fo{border-radius:14px}
 #fmsg{font-weight:700}
-
-/* ---- ⚖️ खान-पान का तराज़ू (थाली की जगह) ---- */
-.fdsc{padding:10px 8px 12px!important;background:radial-gradient(ellipse at 50% 110%,#d9f99d 0,#ecfccb 35%,transparent 60%),linear-gradient(180deg,#fff7ed,#fef3c7)!important;min-height:230px}
-.tz{position:relative;height:196px;margin:0 auto;max-width:340px}
-.tzpost{position:absolute;left:50%;bottom:22px;width:12px;margin-left:-6px;height:142px;border-radius:6px;background:linear-gradient(90deg,#b45309,#fbbf24 45%,#f59e0b 60%,#92400e);box-shadow:0 2px 6px rgba(0,0,0,.25)}
-.tzbase{position:absolute;left:50%;bottom:8px;width:120px;margin-left:-60px;height:22px;border-radius:50% 50% 14px 14px;background:linear-gradient(180deg,#fcd34d,#b45309);box-shadow:0 6px 10px rgba(120,53,15,.35)}
-.tzbeam{position:absolute;left:23%;right:23%;top:34px;height:10px;border-radius:6px;background:linear-gradient(180deg,#fde68a,#d97706);box-shadow:0 3px 6px rgba(0,0,0,.25);transform:rotate(var(--t));transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
-.tzpiv{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#f59e0b 55%,#92400e);box-shadow:0 2px 5px rgba(0,0,0,.35)}
-.tzpan{position:absolute;top:5px;width:108px;transform-origin:50% 0;transform:rotate(calc(-1 * var(--t)));transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
-.tzpan.L{left:-54px}.tzpan.R{right:-54px}
-.tzpan::before{content:"";position:absolute;left:14px;right:14px;top:0;height:78px;background:linear-gradient(to bottom right,transparent 49.3%,#a16207 50%,transparent 50.7%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.3%,#a16207 50%,transparent 50.7%) right/50% 100% no-repeat}
-.tzit{position:absolute;left:0;right:0;top:20px;height:58px;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:1px;z-index:2}
-.tzit i{width:27px;height:27px;background:var(--g) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
-.tzit i.nw{animation:tzdrop .6s cubic-bezier(.3,1.6,.5,1) both}
-@keyframes tzdrop{0%{transform:translateY(-40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
-.tzbowl{position:absolute;left:0;right:0;top:74px;height:26px;border-radius:4px 4px 60px 60px;background:linear-gradient(180deg,#bbf7d0,#16a34a);box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 8px rgba(0,0,0,.2);text-align:center;font-weight:800;font-size:13px;line-height:24px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-.tzbowl.j{background:linear-gradient(180deg,#fed7aa,#ea580c)}
-.tzmsg{text-align:center;font-weight:800;font-size:15px;color:#7c2d12;margin-top:4px;padding:0 6px}
-
-/* ---- 🎨 दृश्य (खान-पान का तराज़ू, नींद, पानी) हर थीम में अलग ---- */
-.fdsc::before,.slsc::before,.wasc::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.95}
-.fdsc>*,.wasc>*{position:relative;z-index:1}.wasc>.wt,.wasc>.fs,.wasc>.pl,.wasc>.bb,.wasc>.gl,.wasc>.tap,.wasc>.wl{position:absolute}
-/* सब थीम: थीम के रंग से */
-body[data-th] .fdsc{background:radial-gradient(ellipse at 50% 115%,color-mix(in srgb,var(--t2) 45%,#fff) 0,transparent 55%),linear-gradient(180deg,color-mix(in srgb,var(--t2) 10%,#fffaf0),color-mix(in srgb,var(--t1) 14%,#fff))!important}
-body[data-th] .tzbeam{background:linear-gradient(180deg,color-mix(in srgb,var(--t2) 70%,#fff),var(--t1))}
-body[data-th] .tzpost{background:linear-gradient(90deg,color-mix(in srgb,var(--t1) 80%,#000),var(--t2) 45%,var(--t1) 60%,color-mix(in srgb,var(--t1) 70%,#000))}
-body[data-th] .tzbase{background:linear-gradient(180deg,var(--t2),color-mix(in srgb,var(--t1) 80%,#000))}
-body[data-th] .tzpiv{background:radial-gradient(circle at 35% 30%,#fff,var(--t2) 55%,var(--t1))}
-body[data-th] .tzmsg{color:color-mix(in srgb,var(--t1) 80%,#1d1530)}
-body[data-th] .slsc{background:radial-gradient(ellipse 70% 35% at 30% 30%,color-mix(in srgb,var(--t2) 35%,transparent),transparent),linear-gradient(180deg,#0f0c29 0%,color-mix(in srgb,var(--t1) 45%,#1e1b4b) 62%,color-mix(in srgb,var(--t2) 55%,#4c3d9e) 100%)!important}
-body[data-th] .wasc{background:linear-gradient(180deg,color-mix(in srgb,var(--t2) 14%,#f0fbff),color-mix(in srgb,var(--t2) 22%,#c4ecfb))!important;border:3px solid color-mix(in srgb,var(--t2) 55%,#fff)!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.7),0 8px 20px color-mix(in srgb,var(--t1) 25%,transparent)!important}
-body[data-th] .wasc .wl{color:color-mix(in srgb,var(--t1) 75%,#0c4a6e)}
-body[data-th="25"] .fdsc::before,body[data-th="26"] .fdsc::before,body[data-th="27"] .fdsc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Cherry%20blossom/3D/cherry_blossom_3d.png") 6px 8px/34px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Tulip/3D/tulip_3d.png") right 8px bottom 40px/34px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Butterfly/3D/butterfly_3d.png") right 14px top 10px/30px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Blossom/3D/blossom_3d.png") 8px bottom 44px/28px no-repeat}
-body[data-th="25"] .tzbowl,body[data-th="26"] .tzbowl,body[data-th="27"] .tzbowl{background:linear-gradient(180deg,#fbcfe8,#db2777)}body[data-th="25"] .tzbowl.j,body[data-th="26"] .tzbowl.j,body[data-th="27"] .tzbowl.j{background:linear-gradient(180deg,#e9d5ff,#9333ea)}
-body[data-th="25"] .slsc::before,body[data-th="26"] .slsc::before,body[data-th="27"] .slsc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Sparkles/3D/sparkles_3d.png") 12% 70%/26px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Butterfly/3D/butterfly_3d.png") 40% 12%/24px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Sparkles/3D/sparkles_3d.png") 78% 60%/22px no-repeat;opacity:.85}
-body[data-th="25"] .wasc::before,body[data-th="26"] .wasc::before,body[data-th="27"] .wasc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Lotus/3D/lotus_3d.png") 8px bottom 34px/40px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Cherry%20blossom/3D/cherry_blossom_3d.png") right 12px bottom 40px/30px no-repeat}
-body[data-th="28"] .fdsc,body[data-th="29"] .fdsc,body[data-th="30"] .fdsc,body[data-th="31"] .fdsc,body[data-th="32"] .fdsc{background:radial-gradient(circle at 10% 20%,#ff2d9533 0 18%,transparent 19%),radial-gradient(circle at 90% 25%,#ffd40044 0 16%,transparent 17%),radial-gradient(circle at 15% 85%,#00b4ff33 0 15%,transparent 16%),radial-gradient(circle at 85% 85%,#5fe04a33 0 15%,transparent 16%),linear-gradient(180deg,#fff,#fff7fb)!important}
-body[data-th="28"] .tzbeam,body[data-th="29"] .tzbeam,body[data-th="30"] .tzbeam,body[data-th="31"] .tzbeam,body[data-th="32"] .tzbeam{background:linear-gradient(90deg,#ff2d95,#ff7a00,#ffd400,#5fe04a,#00b4ff,#9b5cff)}body[data-th="28"] .tzbowl,body[data-th="29"] .tzbowl,body[data-th="30"] .tzbowl,body[data-th="31"] .tzbowl,body[data-th="32"] .tzbowl{background:linear-gradient(180deg,#bbf7d0,#22c55e 40%,#00b4ff)}body[data-th="28"] .tzbowl.j,body[data-th="29"] .tzbowl.j,body[data-th="30"] .tzbowl.j,body[data-th="31"] .tzbowl.j,body[data-th="32"] .tzbowl.j{background:linear-gradient(180deg,#fde68a,#ff7a00 40%,#ff2d95)}
-body[data-th="28"] .fdsc::before,body[data-th="29"] .fdsc::before,body[data-th="30"] .fdsc::before,body[data-th="31"] .fdsc::before,body[data-th="32"] .fdsc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Confetti%20ball/3D/confetti_ball_3d.png") 8px 8px/32px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Rainbow/3D/rainbow_3d.png") right 8px top 6px/40px no-repeat}
-body[data-th="28"] .slsc,body[data-th="29"] .slsc,body[data-th="30"] .slsc,body[data-th="31"] .slsc,body[data-th="32"] .slsc{background:radial-gradient(ellipse 60% 30% at 25% 35%,#ff2d9544,transparent),radial-gradient(ellipse 60% 30% at 75% 45%,#00b4ff44,transparent),radial-gradient(ellipse 50% 25% at 50% 20%,#ffd40033,transparent),linear-gradient(180deg,#140a2e,#3b1d6e 65%,#6d28d9)!important}
-body[data-th="28"] .wasc::before,body[data-th="29"] .wasc::before,body[data-th="30"] .wasc::before,body[data-th="31"] .wasc::before,body[data-th="32"] .wasc::before{background:radial-gradient(circle at 8% 96%,#ff2d95 0 7px,transparent 8px),radial-gradient(circle at 18% 98%,#ffd400 0 6px,transparent 7px),radial-gradient(circle at 30% 97%,#5fe04a 0 7px,transparent 8px),radial-gradient(circle at 72% 97%,#9b5cff 0 7px,transparent 8px),radial-gradient(circle at 84% 98%,#ff7a00 0 6px,transparent 7px),radial-gradient(circle at 94% 96%,#00b4ff 0 7px,transparent 8px)}
-body[data-th="33"] .fdsc{background:linear-gradient(180deg,#e0f7fa,#b2ebf2 70%,#f5e6c8 70%,#eed9a8)!important}body[data-th="33"] .tzbeam{background:linear-gradient(180deg,#ffd1c1,#f97362)}body[data-th="33"] .tzpost{background:linear-gradient(90deg,#c2410c,#fda4af 45%,#fb7185 60%,#9f1239)}body[data-th="33"] .tzbowl{background:linear-gradient(180deg,#e0f2f1,#14b8a6)}body[data-th="33"] .tzbowl.j{background:linear-gradient(180deg,#fde2e4,#f472b6)}
-body[data-th="33"] .fdsc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Spiral%20shell/3D/spiral_shell_3d.png") 10px bottom 6px/30px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Crab/3D/crab_3d.png") right 10px bottom 6px/34px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Tropical%20fish/3D/tropical_fish_3d.png") right 14px top 12px/30px no-repeat}
-body[data-th="33"] .slsc{background:radial-gradient(ellipse 50% 30% at 70% 30%,#5eead433,transparent),linear-gradient(180deg,#021b2e,#05445e 60%,#0e7490)!important}body[data-th="33"] .slsc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Jellyfish/3D/jellyfish_3d.png") 14% 55%/30px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Bubbles/3D/bubbles_3d.png") 82% 70%/26px no-repeat;opacity:.8}
-body[data-th="33"] .wasc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Coral/3D/coral_3d.png") 10px bottom 0/44px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Spiral%20shell/3D/spiral_shell_3d.png") right 14px bottom 4px/30px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Crab/3D/crab_3d.png") 62% bottom 2px/30px no-repeat}
-body[data-th="34"] .fdsc{background:radial-gradient(circle at 12% 18%,#fff 0 6px,transparent 7px) 0 0/46px 46px,linear-gradient(180deg,#ffe4ef,#ffc8dd)!important}body[data-th="34"] .tzbeam{background:repeating-linear-gradient(45deg,#fff 0 8px,#f472b6 8px 16px)}body[data-th="34"] .tzpost{background:repeating-linear-gradient(-45deg,#fff 0 8px,#ec4899 8px 16px)}body[data-th="34"] .tzbowl{background:linear-gradient(180deg,#d1fae5,#34d399)}body[data-th="34"] .tzbowl.j{background:linear-gradient(180deg,#fce7f3,#ec4899)}
-body[data-th="34"] .fdsc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Lollipop/3D/lollipop_3d.png") 8px 8px/34px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Candy/3D/candy_3d.png") right 10px top 10px/30px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Cupcake/3D/cupcake_3d.png") right 8px bottom 40px/30px no-repeat}
-body[data-th="34"] .slsc{background:radial-gradient(ellipse 60% 30% at 30% 30%,#f9a8d455,transparent),linear-gradient(180deg,#2e1065,#831843 65%,#db2777)!important}body[data-th="34"] .slsc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Candy/3D/candy_3d.png") 12% 62%/24px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Lollipop/3D/lollipop_3d.png") 80% 66%/26px no-repeat;opacity:.85}
-body[data-th="34"] .wasc .wt{background:linear-gradient(180deg,rgba(244,114,182,.75),rgba(190,24,93,.9))}body[data-th="34"] .wasc::before{background:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Candy/3D/candy_3d.png") 10px bottom 4px/30px no-repeat,url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Lollipop/3D/lollipop_3d.png") right 12px bottom 4px/34px no-repeat}
-body[data-th="7"] .tzbeam,body[data-th="10"] .tzbeam{background:linear-gradient(180deg,#f1f5f9,#94a3b8)}body[data-th="7"] .tzpost,body[data-th="10"] .tzpost{background:linear-gradient(90deg,#475569,#e2e8f0 45%,#cbd5e1 60%,#334155)}body[data-th="7"] .tzbase,body[data-th="10"] .tzbase{background:linear-gradient(180deg,#e2e8f0,#475569)}body[data-th="7"] .fdsc,body[data-th="10"] .fdsc{background:linear-gradient(180deg,#1e293b,#334155)!important}body[data-th="7"] .tzmsg,body[data-th="10"] .tzmsg{color:#fde68a}
-
-/* नींद: पहाड़ियाँ + टूटता तारा, पानी: लहर */
-body[data-th] .slsc::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;pointer-events:none;background:radial-gradient(ellipse 40% 100% at 20% 100%,color-mix(in srgb,var(--t1) 55%,#0b0920) 98%,transparent),radial-gradient(ellipse 45% 90% at 75% 100%,color-mix(in srgb,var(--t2) 35%,#120e30) 98%,transparent)}
-body[data-th] .slsc .mn{filter:drop-shadow(0 0 20px color-mix(in srgb,var(--t2) 60%,#fff6c2))}
-.slsc>img,.slsc .hr{z-index:2}body[data-th] .slsc::after{z-index:1}
-.slsc .shoot{position:absolute;top:18px;left:-60px;width:60px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);transform:rotate(18deg);animation:shoot 7s linear infinite 2s;pointer-events:none}
-@keyframes shoot{0%{left:-60px;top:14px;opacity:0}4%{opacity:1}12%{left:110%;top:70px;opacity:0}100%{left:110%;top:70px;opacity:0}}
-body[data-th] .wasc .wt::before{content:"";position:absolute;left:0;right:0;top:-8px;height:10px;background:radial-gradient(circle at 12px 10px,rgba(255,255,255,.6) 8px,transparent 9px) 0 0/24px 10px repeat-x;animation:wave 3s linear infinite}
-@keyframes wave{to{background-position:24px 0}}
-@media (prefers-reduced-motion:reduce){.slsc .shoot,body[data-th] .wasc .wt::before{animation:none}}
 </style>
 <script>
 (function(){
