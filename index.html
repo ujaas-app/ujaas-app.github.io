@@ -389,6 +389,10 @@ body.simple header h1,body.simple #bnav button.on{animation:none}
 <div class="sub">हफ़्ते में जो भी याद आए — यहाँ लिख दीजिए, ताकि सेशन में कुछ छूटे नहीं।</div>
 <textarea id="sntx" rows="2" placeholder="जैसे: ऑफ़िस में घबराहट वाली बात बतानी है"></textarea>
 <button class="ok" id="snadd" type="button" style="margin-top:6px">➕ जोड़ें</button><div id="snlist"></div><div class="sub" style="font-weight:700;margin-top:14px">📝 पिछला सेशन कैसा लगा? (4 छोटे सवाल)</div><div class="sub">0 = बिल्कुल नहीं · 10 = पूरी तरह। सच-सच बताइए — इससे डॉ. योगिता को पता चलता है कि आपके लिए क्या बेहतर करें।</div><div id="fbq"></div><div class="fbst" id="fbst" hidden></div><input type="text" id="fbtx" placeholder="कुछ कहना हो तो (वैकल्पिक)" style="margin-top:6px"><button class="ok" id="fbsend" type="button" style="margin-top:6px">📨 भेजें</button><div class="sub" id="fbok"></div><div class="sub" style="font-weight:700;margin-top:14px">📅 अगला सेशन बुक करें</div><div id="bkbox"></div></section>
+<section data-tab="today" id="prs" data-r="pr"><h2>🩺 मेरी परेशानी</h2><div class="sub">जो बातें आपके साथ हो रही हैं, उन पर टैप करें। ऐप बताएगा कि ये किस तरह की परेशानी से मिलती-जुलती हैं और आपके लिए कौन-से अभ्यास हैं। <b>यह जाँच या निदान नहीं है</b> — पक्का डॉ. योगिता ही बताएँगी।</div>
+<div id="prdoc"></div><div id="prlist"></div>
+<button class="ok" type="button" id="prgo" style="margin-top:10px">🔍 देखें — मेरे लिए क्या है?</button>
+<div id="prres"></div></section>
 <section data-tab="today" id="xas" data-r="xa"><h2>🌱 मेरे और अभ्यास</h2><button class="shrb alt2" type="button" data-game="1" style="margin:6px 0 4px">🎮 मन हल्का करने वाले खेल</button><button class="shrb alt" type="button" data-free="card" style="margin:6px 0 4px">💌 आज का कार्ड — दोस्तों को भेजें</button><button class="shrb" type="button" data-free="chk" style="margin:6px 0 4px;background:linear-gradient(135deg,#0ea5e9,#6366f1)">🩺 मन की जाँच (2 मिनट)</button>
 <details class="xa" id="xgt"><summary><img src="https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Folded%20hands/Default/3D/folded_hands_3d_default.png" alt=""> कृतज्ञता — आज की 3 अच्छी बातें <i id="xgtk"></i></summary>
 <div class="sub">छोटी से छोटी बात भी चलेगी — जैसे "चाय अच्छी बनी", "दोस्त का फ़ोन आया"।</div>
@@ -1799,6 +1803,53 @@ document.addEventListener('click',e=>{const t=e.target;if(!ME)return;
  const sd=t.closest('#stdone');if(sd){saveToday('su',sd.dataset.stk+': '+tr('आज का काम किया'));try{chime()}catch(x){}uju&&uju('happy',tr('शाबाश! अपनी ताक़त इस्तेमाल करना मन को मज़बूत बनाता है 💪'),4500);toolsDraw();return}
  if(t.closest('#fbsend')){const v=[0,1,2,3].map(i=>+(document.querySelector('[data-fbq="'+i+'"]')||{}).value||0),tx=$('fbtx').value.trim();setOne('fb','SRS '+v.join(',')+' ('+tr('कुल')+' '+v.reduce((a,b)=>a+b,0)+'/40)'+(tx?' · '+tx:''));try{chime()}catch(x){}TLK='';setTimeout(toolsDraw,100);return}});
 
+/* 🩺 मेरी परेशानी: लक्षण चुनें → संभावित क्षेत्र (निदान नहीं) → अभ्यास + affirmations; पक्का निदान डॉक्टर शीट में करती हैं */
+(function(){
+const A={dep:['उदासी / मन न लगना','मन लंबे समय तक भारी रहना, पहले जैसी ख़ुशी न मिलना।'],anx:['चिंता / बेचैनी','दिमाग़ का हर समय "क्या होगा" में उलझे रहना।'],pan:['अचानक घबराहट के दौरे','अचानक दिल तेज़ होना, साँस फूलना, बहुत डर लगना।'],pho:['किसी चीज़ या जगह का डर','किसी ख़ास चीज़ या जगह से इतना डर कि उससे बचते रहें।'],soc:['लोगों के सामने झिझक और डर','लोग क्या सोचेंगे — इस डर से बोलने-मिलने से बचना।'],ocd:['बार-बार के विचार या आदतें','न चाहते हुए भी एक विचार या काम बार-बार दोहराना।'],trm:['किसी बुरी घटना की यादें','पुरानी बुरी घटना का बार-बार याद आना और डर बना रहना।'],adj:['तनाव, बदलाव या दुख से न संभल पाना','किसी बड़े बदलाव या किसी के जाने के बाद मन का संभल न पाना।'],slp:['नींद की परेशानी','नींद ठीक से न आना या बहुत ज़्यादा आना।'],ang:['गुस्सा / चिड़चिड़ापन','गुस्सा जल्दी आना और उस पर क़ाबू मुश्किल होना।'],att:['ध्यान न टिकना','ध्यान एक जगह न रुकना, काम अधूरे रह जाना।'],som:['शरीर की तकलीफ़','शरीर में दर्द या तकलीफ़, जिसमें मन का तनाव भी जुड़ा हो सकता है।'],rel:['रिश्ते / अकेलापन','रिश्तों में खिंचाव या अकेलेपन का एहसास।'],eat:['खाने से जुड़ी परेशानी','खाने और वज़न को लेकर बहुत ज़्यादा डर या आदतें।'],sub:['नशा / लत','किसी चीज़ की आदत जो छूट नहीं रही।'],bip:['मूड का बहुत ऊपर-नीचे होना','कभी बहुत ज़्यादा जोश, कभी बहुत उदासी।'],psy:['अजीब अनुभव या पक्का शक','ऐसे अनुभव जो दूसरों को नहीं होते।']};
+const RED=['eat','sub','bip','psy'];
+const S=[['मन और मूड',[['ज़्यादातर दिन उदास या ख़ाली-ख़ाली लगता है',['dep']],['जिन कामों में मज़ा आता था, अब मन नहीं लगता',['dep']],['हर समय थकान, कुछ करने की हिम्मत नहीं होती',['dep']],['ख़ुद को बेकार या दोषी महसूस करना',['dep']],['छोटी-छोटी बात पर बहुत गुस्सा या चिड़चिड़ापन',['ang','dep']],['गुस्से में चीज़ें तोड़ना या किसी पर हाथ उठाना',['ang']],['कुछ दिन बहुत ज़्यादा जोश, कम सोकर भी थकान नहीं, बहुत तेज़ बोलना या ख़र्च करना',['bip']]]],
+['चिंता और डर',[['हर बात की चिंता जो रुकती ही नहीं',['anx']],['बेचैनी, मन शांत नहीं रहता',['anx']],['अचानक दिल तेज़ धड़कना, साँस फूलना, लगे कि कुछ बुरा होने वाला है',['pan']],['ऐसे दौरे के डर से बाहर जाने या अकेले रहने से बचना',['pan','pho']],['किसी ख़ास चीज़ या जगह से बहुत डर (ऊँचाई, भीड़, कीड़े, सफ़र, इंजेक्शन)',['pho']],['लोगों के सामने बोलने या मिलने में बहुत झिझक, शर्मिंदा होने का डर',['soc']]]],
+['विचार और यादें',[['एक ही डरावना या गंदा विचार बार-बार आना, रोक न पाना',['ocd']],['बार-बार हाथ धोना, ताला या गैस चेक करना, गिनना',['ocd']],['किसी बुरी घटना की यादें या बुरे सपने बार-बार आना',['trm']],['उस घटना से जुड़ी बातों से बचना, हर समय चौकन्ना रहना',['trm']],['किसी बड़े बदलाव (पढ़ाई, नौकरी, शादी, घर) के बाद संभल न पाना',['adj']],['किसी अपने के जाने का दुख बहुत समय बाद भी कम न होना',['adj']]]],
+['नींद, शरीर और खाना',[['नींद आने में देर या रात में बार-बार आँख खुलना',['slp','dep','anx']],['बहुत ज़्यादा सोना',['slp','dep']],['सिर, पेट या शरीर में दर्द — जाँच में कुछ नहीं निकलता',['som','anx']],['भूख बहुत कम या बहुत ज़्यादा हो जाना',['dep']],['वज़न बढ़ने का बहुत डर, खाना छोड़ना या खाकर उल्टी करना',['eat']]]],
+['पढ़ाई, काम और रिश्ते',[['ध्यान एक जगह नहीं टिकता, चीज़ें भूल जाना',['att','dep','anx']],['बचपन से ही एक जगह न बैठ पाना, काम अधूरे छोड़ना',['att']],['पढ़ाई या काम का बहुत ज़्यादा दबाव',['adj','anx']],['अकेलापन, कोई समझने वाला नहीं',['rel','dep']],['घर या रिश्ते में लगातार झगड़े',['rel','ang']]]],
+['कुछ और',[['शराब, तंबाकू, नशे या मोबाइल-गेम की आदत छूटती नहीं',['sub']],['ऐसी आवाज़ें सुनना या चीज़ें दिखना जो दूसरों को नहीं दिखतीं, या पक्का शक कि लोग मेरे ख़िलाफ़ हैं',['psy']],['ख़ुद को नुकसान पहुँचाने या जीने की इच्छा न होने के विचार',['X']]]]];
+const T={'chk':'🩺 मन की जाँच (2 मिनट)','r:th':'📝 विचार डायरी','r:br':'🌬️ साँस अभ्यास','r:gr':'🖐️ 5-4-3-2-1','r:md':'🧘 रोज़ का ध्यान','r:mf':'🌸 माइंडफुलनेस','r:sl':'🌙 नींद','r:sp':'🛟 सुरक्षा योजना','r:hs':'🤝 डॉक्टर से सेशन','d:xgt':'🙏 कृतज्ञता','d:xwy':'📦 चिंता का डिब्बा','d:xaf':'💗 ख़ुद से प्यारी बात','d:xfl':'🪜 डर की सीढ़ी','d:xba':'😊 ख़ुशी वाले काम','d:xst':'💪 मेरी ताक़तें','d:xwk':'🚶 टहलना और धूप'};
+const P={dep:['chk','d:xba','r:th','d:xgt','d:xwk','d:xaf'],anx:['chk','r:br','d:xwy','r:th','r:md'],pan:['r:br','r:gr','d:xfl'],pho:['d:xfl','r:br','r:th'],soc:['d:xfl','r:th','d:xst'],ocd:['r:th','d:xwy','r:hs'],trm:['r:gr','r:br','r:md','r:sp','r:hs'],adj:['r:th','d:xwy','d:xba','d:xst'],slp:['r:sl','r:md','r:br'],ang:['r:br','r:gr','r:th'],att:['d:xba','r:mf','r:md'],som:['r:br','r:md','r:th'],rel:['r:th','d:xaf','d:xst','r:hs'],eat:['r:hs'],sub:['r:hs'],bip:['r:hs'],psy:['r:hs']};
+const sel=new Set();let last='';
+const t=x=>{try{return tr(x)}catch(e){return x}},E=x=>{try{return esc(x)}catch(e){return String(x)}},G=id=>document.getElementById(id);
+function list(){const el=G('prlist');if(!el)return;let n=0;el.innerHTML=S.map(([g,a])=>'<h3>'+E(t(g))+'</h3><div class="chips">'+a.map(([s,ar])=>{const i=n++;return '<button type="button" data-prs="'+i+'" class="'+(sel.has(i)?'on ':'')+(ar.some(k=>RED.includes(k)||k==='X')?'red':'')+'">'+E(t(s))+'</button>'}).join('')+'</div>').join('')}
+const flat=()=>{const o=[];S.forEach(([g,a])=>a.forEach(x=>o.push(x)));return o};
+function doc(){const el=G('prdoc');if(!el)return;let me=null;try{me=ME}catch(e){}const p=me&&me.pr;
+ el.innerHTML=p&&p.plan?'<div class="dplan">🩺 <b>'+E(t('डॉ. योगिता का प्लान आपके लिए'))+'</b>\n'+E(p.plan)+'</div>':(p&&p.aff&&p.aff.length?'<div class="sub">💗 '+E(t('आपकी affirmations'))+'</div>'+p.aff.map(a=>'<div class="praff">'+E(a)+'</div>').join(''):'')}
+function result(){const F=flat(),sc={};let X=false;const syms=[];
+ sel.forEach(i=>{const f=F[i];if(!f)return;syms.push(f[0]);f[1].forEach(k=>{if(k==='X')X=true;else sc[k]=(sc[k]||0)+1})});
+ const ar=Object.keys(sc).sort((a,b)=>sc[b]-sc[a]),mx=Math.max(1,...Object.values(sc));let me=null;try{me=ME}catch(e){}const ph=(me&&me.help)||'9529674099';
+ let h='';
+ if(X)h+='<div class="prcr"><b>💛 '+E(t('आप अकेले नहीं हैं। अभी किसी से बात करना सबसे ज़रूरी है।'))+'</b><div class="sub">'+E(t('ये विचार आना बहुत भारी होता है — मदद लेना हिम्मत की बात है।'))+'</div><a href="tel:14416">📞 Tele-MANAS 14416</a><a href="tel:'+E(ph)+'">📞 '+E(t('डॉ. योगिता'))+'</a><a href="tel:112">🚨 112</a><div class="go" style="margin-top:8px"><button type="button" data-prgo="r:sp">'+E(t(T['r:sp']))+'</button></div></div>';
+ if(!syms.length){G('prres').innerHTML='<div class="sub">'+E(t('पहले ऊपर से कम से कम एक बात चुनिए।'))+'</div>';return}
+ h+='<div class="sub" style="margin-top:8px">'+E(t('आपके चुने लक्षण इन क्षेत्रों से मिलते-जुलते हैं (यह निदान नहीं है):'))+'</div>';
+ ar.slice(0,4).forEach(k=>{const red=RED.includes(k);h+='<div class="prar"><b>'+E(t(A[k][0]))+'</b><div class="bar" style="width:'+Math.round(30+70*sc[k]/mx)+'%"></div><div class="sub">'+E(t(A[k][1]))+'</div>'+(red?'<div class="sub" style="color:#be123c;font-weight:700">⚠️ '+E(t('इसमें डॉक्टर से सीधे मिलना ज़रूरी है — ऐप के अभ्यास इसके लिए काफ़ी नहीं।'))+'</div>':'<div class="sub">'+E(t('आपके लिए अभ्यास:'))+'</div>')+'<div class="go">'+P[k].map(g=>'<button type="button" data-prgo="'+g+'">'+E(t(T[g]))+'</button>').join('')+'</div></div>'});
+ h+='<label for="prc">'+E(t('✍️ आपको क्या लगता है, इसकी वजह क्या है? (चाहें तो लिखें)'))+'</label><textarea id="prc" rows="3" placeholder="'+E(t('जैसे: पढ़ाई का दबाव, घर में झगड़े, किसी का चले जाना…'))+'"></textarea>';
+ h+=me?'<button class="ok" type="button" id="prsv" style="margin-top:8px">✨ '+E(t('सेव करें और मेरी affirmations बनाएँ'))+'</button><div class="sub">'+E(t('आपके चुने लक्षण डॉ. योगिता तक पहुँचेंगे। वे देखकर आपका प्लान यहीं भेजेंगी।'))+'</div>':'<div class="sub">🔐 '+E(t('लॉगिन करने पर यह आपकी डॉक्टर तक पहुँचेगा और आपकी वजह के हिसाब से affirmations बनेंगी।'))+'</div>';
+ h+='<div id="praf"></div>';
+ G('prres').innerHTML=h;G('prres').dataset.x=X?'1':'';G('prres').dataset.a=ar.join(',');G('prres').dataset.s=JSON.stringify(syms);
+ if(X&&me){try{run('pareshani',me.code,PIN,{s:syms,a:ar,c:'',x:true,lang:LANG}).catch(()=>{})}catch(e){}}
+ try{G('prres').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-prs]');if(c){const i=+c.dataset.prs;sel.has(i)?sel.delete(i):sel.add(i);c.classList.toggle('on',sel.has(i));return}
+ if(e.target.closest('#prgo')){result();return}
+ const g=e.target.closest('[data-prgo]');if(g){const v=g.dataset.prgo;
+  if(v==='chk'){const b=document.querySelector('[data-free="chk"]');if(b)b.click();return}
+  if(v[0]==='d'){const d=G(v.slice(2));if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}return}
+  const s=[...document.querySelectorAll('section[data-r="'+v.slice(2)+'"]')].find(x=>x.offsetParent!==null);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});else{const r=G('prres');r&&r.insertAdjacentHTML('beforeend','<div class="sub">'+E(t('यह हिस्सा आपकी चुनी गतिविधियों में अभी चालू नहीं है — सेटिंग में जाकर चालू करें।'))+'</div>')}return}
+ const sv=e.target.closest('#prsv');if(sv){let me=null;try{me=ME}catch(x){}if(!me)return;const r=G('prres'),af=G('praf');sv.disabled=true;af.innerHTML='<div class="sub">⏳ '+E(t('बन रही हैं…'))+'</div>';
+  run('pareshani',me.code,PIN,{s:JSON.parse(r.dataset.s||'[]'),a:(r.dataset.a||'').split(',').filter(Boolean),c:(G('prc')||{}).value||'',x:!!r.dataset.x,lang:LANG}).then(o=>{me.pr=o.pr;sv.disabled=false;
+   af.innerHTML='<div class="sub">💾 '+E(t('सेव हो गया — डॉ. योगिता देख लेंगी।'))+'</div>'+(o.aff||[]).map(a=>'<div class="praff">💗 '+E(a)+'</div>').join('')+(o.aff&&o.aff.length?'<div class="sub">'+E(t('इन्हें दिन में 2-3 बार धीरे-धीरे ख़ुद से कहिए।'))+'</div>':'');
+   if(o.risk&&!r.dataset.x){af.insertAdjacentHTML('afterbegin','<div class="prcr"><b>💛 '+E(t('आपने जो लिखा, वो बहुत भारी है। अभी किसी से बात करें।'))+'</b><br><a href="tel:14416">📞 Tele-MANAS 14416</a><a href="tel:'+E((me&&me.help)||'9529674099')+'">📞 '+E(t('डॉ. योगिता'))+'</a></div>')}doc()}).catch(x=>{sv.disabled=false;af.innerHTML='<div class="sub">'+E(String(x&&x.message||x))+'</div>'})}
+});
+function draw(){const lg=(typeof LANG!=='undefined'?LANG:'hi');if(lg!==last){last=lg;list()}doc()}
+setTimeout(draw,300);let lm=null;setInterval(()=>{let me=null;try{me=ME}catch(e){}const k=(me&&me.code||'')+'|'+(me&&me.pr?JSON.stringify(me.pr).length:0)+'|'+(typeof LANG!=='undefined'?LANG:'');if(k!==lm){lm=k;last='';draw()}},1500);
+})();
 setLang(LANG);
 }
 </script>
@@ -2303,6 +2354,21 @@ body[data-th="31"] .stsc{background:linear-gradient(180deg,color-mix(in srgb,var
 body[data-th="32"] .stsc{background:linear-gradient(180deg,color-mix(in srgb,var(--s1,#cfd8e6) 30%,transparent),color-mix(in srgb,var(--t2) 25%,rgba(255,255,255,.55))),url("https://ujaas-app.github.io/audio/thfh7.webp") center 30%/cover!important}
 body[data-th="33"] .stsc{background:linear-gradient(180deg,color-mix(in srgb,var(--s1,#cfd8e6) 30%,transparent),color-mix(in srgb,var(--t2) 25%,rgba(255,255,255,.55))),url("https://ujaas-app.github.io/audio/thfsea.webp") center 30%/cover!important}
 body[data-th="34"] .stsc{background:linear-gradient(180deg,color-mix(in srgb,var(--s1,#cfd8e6) 30%,transparent),color-mix(in srgb,var(--t2) 25%,rgba(255,255,255,.55))),url("https://ujaas-app.github.io/audio/thfcandy.webp") center 30%/cover!important}
+
+/* ---- 🩺 मेरी परेशानी ---- */
+section[data-r="pr"]{--a1:#0f766e;--a2:#99f6e4;--ic:url("https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/Stethoscope/3D/stethoscope_3d.png")}
+#prlist h3{font-size:15px;margin:12px 0 6px;color:color-mix(in srgb,var(--t1,#0f766e) 80%,#222)}
+#prlist .chips{display:flex;flex-wrap:wrap;gap:6px}
+#prlist .chips button{text-align:left;font-size:14.5px;line-height:1.3;padding:8px 11px;border-radius:14px;border:2px solid #e5e7eb;background:#fff;cursor:pointer}
+#prlist .chips button.on{font-weight:700}
+#prlist .chips button.red{border-style:dashed}
+.prar{margin:10px 0;padding:12px;border-radius:16px;background:rgba(255,255,255,.8);border:2px solid color-mix(in srgb,var(--t2,#99f6e4) 50%,#fff)}
+.prar b{font-size:16px}.prar .bar{height:8px;border-radius:5px;background:linear-gradient(90deg,var(--t1,#0f766e),var(--t2,#99f6e4));margin:6px 0}
+.prar .go{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.prar .go button{font-size:14px;padding:7px 10px;border-radius:12px;border:0;background:color-mix(in srgb,var(--t2,#99f6e4) 35%,#fff);cursor:pointer}
+.prcr{margin:10px 0;padding:14px;border-radius:16px;background:#fff1f2;border:2px solid #fb7185}
+.prcr a{display:inline-block;margin:6px 6px 0 0;padding:9px 13px;border-radius:12px;background:#e11d48;color:#fff;font-weight:700;text-decoration:none}
+.praff{margin:8px 0;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#fdf2f8);font-size:16px;font-weight:600}
+#prdoc .dplan{margin:8px 0;padding:12px;border-radius:16px;background:#ecfeff;border:2px solid #67e8f9;white-space:pre-wrap}
 </style>
 <script>
 (function(){
