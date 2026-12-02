@@ -455,10 +455,10 @@ body.simple header h1,body.simple #bnav button.on{animation:none}
 </section></div>
 <div data-mod="food" data-tab="today"><section data-r="fd">
 <h2>🍽️ आज का खान-पान</h2>
-<div class="sub">आज जो खाया उस पर टैप करें। यहाँ कोई सही-गलत नहीं — बस अपनी आदत को देखना है।</div>
-<div class="scn fdsc" id="fdsc"></div><div class="sub" style="margin-top:10px;font-weight:700;color:var(--pos)">सेहतमंद</div><div class="chips" id="fh"></div>
-<div class="sub" style="margin-top:10px;font-weight:700;color:var(--neg)">जंक / बाहर का</div><div class="chips" id="fj"></div>
-<input type="text" id="fo" style="margin-top:10px" placeholder="कुछ और खाया हो तो लिखें">
+<div class="sub">आज जो खाया उस पर टैप करें — सेहतमंद चीज़ें हरे पलड़े में, जंक नारंगी पलड़े में जाएँगी। यहाँ कोई सही-गलत नहीं — बस अपनी आदत को देखना है।</div>
+<div class="scn fdsc" id="fdsc"></div><div class="fdhd fdg">🥦 सेहतमंद</div><div class="chips fdt" id="fh"></div>
+<div class="fdhd fdj">🍟 जंक / बाहर का</div><div class="chips fdt" id="fj"></div>
+<input type="text" id="fo" style="margin-top:12px" placeholder="✍️ कुछ और खाया हो तो लिखें">
 <div class="sub" id="fmsg" style="margin-top:8px"></div>
 </section></div>
 <div data-mod="water" data-tab="today"><section data-r="wa">
@@ -918,8 +918,8 @@ function render(){setTimeout(cheer,0);setTimeout(clrDraw,0);setTimeout(moDraw,0)
  $('slq').innerHTML=QL.map((q,i)=>`<button data-slq="${i+1}" class="${+slQ===i+1?'on':''}" title="${tr(q)}">${QE[i]}<br><small>${tr(q)}</small></button>`).join('');
  /* खान-पान */
  const fo=foodP((of(cur,'f')[0]||{}).text);
- $('fh').innerHTML=FH.map(x=>`<button data-fh="${x}" class="${fo.h.includes(x)?'on':''}">${tr(x)}</button>`).join('');
- $('fj').innerHTML=FJ.map(x=>`<button data-fj="${x}" class="${fo.j.includes(x)?'on':''}">${tr(x)}</button>`).join('');
+ $('fh').innerHTML=FH.map(x=>`<button data-fh="${x}" class="${fo.h.includes(x)?'on':''}"><img src="${fe(FDI[x]||'Fork and knife with plate')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${tr(x)}</span></button>`).join('');
+ $('fj').innerHTML=FJ.map(x=>`<button data-fj="${x}" class="${fo.j.includes(x)?'on':''}"><img src="${fe(FDI[x]||'Takeout box')}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span>${tr(x)}</span></button>`).join('');
  if(document.activeElement!==$('fo'))$('fo').value=fo.o;
  $('fmsg').textContent=fo.h.length||fo.j.length?(fo.h.length>=fo.j.length?tr('आज सेहतमंद चीज़ें ज़्यादा रहीं — बढ़िया! 👍'):tr('कल एक फल या सब्ज़ी और जोड़कर देखें 🙂')):'';
  /* पानी */
@@ -1167,9 +1167,9 @@ function scDraw(){if(!ME)return;try{
  /* खाना */
  const fo=foodP((of(cur,'f')[0]||{}).text),fd=$('fdsc');
  if(fd){const prev=SCP.f||[],H=fo.h,J=fo.j,N=H.length,ang=i=>-90+i*360/Math.max(N,1);
-  fd.innerHTML=`<div class="thali">${H.map((x,i)=>{const a=ang(i)*Math.PI/180,r=N===1?0:33;return `<i class="${prev.includes(x)?'':'nw'}" style="left:${50+r*Math.cos(a)}%;top:${50+r*Math.sin(a)}%;--g:url('${fe(FDI[x]||'Fork and knife with plate')}')"></i>`}).join('')}${N?'':`<div class="tx">${esc(tr('आज की थाली — नीचे जो खाया उस पर टैप करें 🍛'))}</div>`}</div>`+
-  (J.length?`<div class="side">${J.map(x=>`<i class="${prev.includes(x)?'':'nw'}" style="--g:url('${fe(FDI[x]||'Takeout box')}')"></i>`).join('')}</div>`:'')+
-  (N||J.length?`<div class="fdbal"><span>🥗</span><div class="bar"><b style="width:${Math.round(N/(N+J.length)*100)}%"></b></div><span>🍟</span></div>`:'');SCP.f=H.concat(J)}
+  const tl=Math.max(-16,Math.min(16,(J.length-N)*5)),it=(arr,def)=>arr.map(x=>`<i class="${prev.includes(x)?'':'nw'}" style="--g:url('${fe(FDI[x]||def)}')" title="${esc(tr(x))}"></i>`).join('');
+  const msg=!N&&!J.length?tr('आज का तराज़ू — नीचे जो खाया उस पर टैप करें ⚖️'):N>J.length?tr('सेहत का पलड़ा भारी! शाबाश 🥦'):N<J.length?tr('जंक का पलड़ा भारी — अगली बार एक फल या सलाद जोड़ें? 🍎'):tr('दोनों पलड़े बराबर — एक और सेहतमंद चीज़ से पलड़ा झुका दें 🌱');
+  fd.innerHTML=`<div class="tz" style="--t:${tl}deg"><div class="tzpost"></div><div class="tzbase"></div><div class="tzbeam"><b class="tzpiv"></b><div class="tzpan L"><div class="tzit">${it(H,'Fork and knife with plate')}</div><div class="tzbowl"><span>🥦 ${N}</span></div></div><div class="tzpan R"><div class="tzit">${it(J,'Takeout box')}</div><div class="tzbowl j"><span>🍟 ${J.length}</span></div></div></div></div><div class="tzmsg">${esc(msg)}</div>`;SCP.f=H.concat(J)}
  /* पानी */
  const wn=+((of(cur,'wa')[0]||{}).text||0),wa=$('wasc');
  if(wa){const lv=Math.min(wn/8,1)*78+(wn?6:0),fish=Math.min(Math.floor(wn/2),4);
@@ -2394,6 +2394,44 @@ section[data-r="pr"]{--a1:#0f766e;--a2:#99f6e4;--ic:url("https://cdn.jsdelivr.ne
 .praff{margin:8px 0;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff7ed,#fdf2f8);font-size:16px;font-weight:600}
 details.prtx{margin-top:8px}details.prtx summary{cursor:pointer;font-weight:700}details.prtx li{margin:4px 0}
 #prdoc .dplan{margin:8px 0;padding:12px;border-radius:16px;background:#ecfeff;border:2px solid #67e8f9;white-space:pre-wrap}
+
+/* ---- 🍽️ आज का खान-पान — सुंदर टाइलें ---- */
+.fdhd{display:inline-block;margin:14px 0 8px;padding:6px 14px;border-radius:999px;font-weight:800;font-size:15px;box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 3px 0 rgba(0,0,0,.08)}
+.fdhd.fdg{background:linear-gradient(180deg,#dcfce7,#bbf7d0);color:#166534}
+.fdhd.fdj{background:linear-gradient(180deg,#ffedd5,#fed7aa);color:#9a3412}
+.chips.fdt{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+body[data-th] .chips.fdt button,.chips.fdt button{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:10px 6px 9px!important;border-radius:18px!important;min-height:96px;font-size:13.5px!important;line-height:1.25;font-weight:700;text-align:center;cursor:pointer;transition:transform .15s,box-shadow .2s;border:2px solid transparent!important}
+.chips.fdt button img{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 4px rgba(0,0,0,.18));transition:transform .25s}
+body[data-th] #fh button,#fh button{background:linear-gradient(180deg,#ffffff,#ecfdf3)!important;color:#14532d!important;box-shadow:inset 0 2px 0 #fff,0 4px 0 #bbf7d0,0 8px 14px rgba(22,101,52,.12)!important}
+body[data-th] #fj button,#fj button{background:linear-gradient(180deg,#ffffff,#fff4e6)!important;color:#7c2d12!important;box-shadow:inset 0 2px 0 #fff,0 4px 0 #fed7aa,0 8px 14px rgba(154,52,18,.12)!important}
+.chips.fdt button:active{transform:scale(.95)}
+.chips.fdt button:hover img{transform:scale(1.08) rotate(-4deg)}
+body[data-th] #fh button.on,#fh button.on{background:linear-gradient(180deg,#bbf7d0,#4ade80)!important;color:#052e16!important;border-color:#fff!important;box-shadow:0 0 0 3px #22c55e,0 8px 18px rgba(34,197,94,.45)!important;transform:translateY(-2px)}
+body[data-th] #fj button.on,#fj button.on{background:linear-gradient(180deg,#fed7aa,#fb923c)!important;color:#431407!important;border-color:#fff!important;box-shadow:0 0 0 3px #f97316,0 8px 18px rgba(249,115,22,.45)!important;transform:translateY(-2px)}
+.chips.fdt button.on img{transform:scale(1.12);animation:fdpop .45s cubic-bezier(.3,1.6,.5,1)}
+.chips.fdt button.on::after{content:"✓";position:absolute;top:-7px;right:-7px;width:24px;height:24px;border-radius:50%;background:#fff;color:#16a34a;font-weight:900;font-size:15px;line-height:24px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#fj button.on::after{color:#ea580c}
+@keyframes fdpop{0%{transform:scale(.6)}100%{transform:scale(1.12)}}
+section[data-r="fd"] #fo{border-radius:14px}
+#fmsg{font-weight:700}
+
+/* ---- ⚖️ खान-पान का तराज़ू (थाली की जगह) ---- */
+.fdsc{padding:10px 8px 12px!important;background:radial-gradient(ellipse at 50% 110%,#d9f99d 0,#ecfccb 35%,transparent 60%),linear-gradient(180deg,#fff7ed,#fef3c7)!important;min-height:230px}
+.tz{position:relative;height:196px;margin:0 auto;max-width:340px}
+.tzpost{position:absolute;left:50%;bottom:22px;width:12px;margin-left:-6px;height:142px;border-radius:6px;background:linear-gradient(90deg,#b45309,#fbbf24 45%,#f59e0b 60%,#92400e);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.tzbase{position:absolute;left:50%;bottom:8px;width:120px;margin-left:-60px;height:22px;border-radius:50% 50% 14px 14px;background:linear-gradient(180deg,#fcd34d,#b45309);box-shadow:0 6px 10px rgba(120,53,15,.35)}
+.tzbeam{position:absolute;left:23%;right:23%;top:34px;height:10px;border-radius:6px;background:linear-gradient(180deg,#fde68a,#d97706);box-shadow:0 3px 6px rgba(0,0,0,.25);transform:rotate(var(--t));transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
+.tzpiv{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#f59e0b 55%,#92400e);box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.tzpan{position:absolute;top:5px;width:108px;transform-origin:50% 0;transform:rotate(calc(-1 * var(--t)));transition:transform 1s cubic-bezier(.3,1.5,.5,1)}
+.tzpan.L{left:-54px}.tzpan.R{right:-54px}
+.tzpan::before{content:"";position:absolute;left:14px;right:14px;top:0;height:78px;background:linear-gradient(to bottom right,transparent 49.3%,#a16207 50%,transparent 50.7%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.3%,#a16207 50%,transparent 50.7%) right/50% 100% no-repeat}
+.tzit{position:absolute;left:0;right:0;top:20px;height:58px;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:1px;z-index:2}
+.tzit i{width:27px;height:27px;background:var(--g) center/contain no-repeat;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.tzit i.nw{animation:tzdrop .6s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes tzdrop{0%{transform:translateY(-40px) scale(.4);opacity:0}100%{transform:none;opacity:1}}
+.tzbowl{position:absolute;left:0;right:0;top:74px;height:26px;border-radius:4px 4px 60px 60px;background:linear-gradient(180deg,#bbf7d0,#16a34a);box-shadow:inset 0 3px 0 rgba(255,255,255,.6),0 5px 8px rgba(0,0,0,.2);text-align:center;font-weight:800;font-size:13px;line-height:24px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.tzbowl.j{background:linear-gradient(180deg,#fed7aa,#ea580c)}
+.tzmsg{text-align:center;font-weight:800;font-size:15px;color:#7c2d12;margin-top:4px;padding:0 6px}
 </style>
 <script>
 (function(){
