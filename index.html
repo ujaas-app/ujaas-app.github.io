@@ -290,7 +290,7 @@ body.simple header h1,body.simple #bnav button.on{animation:none}
 <label for="nm">आपका कोड</label><input type="text" id="nm" placeholder="जैसे: VD-4827" autocapitalize="characters">
 <label for="pn" id="pnl">4 अंकों का PIN</label><input type="password" id="pn" inputmode="numeric" maxlength="4" placeholder="••••">
 <div id="regx" hidden>
-<div id="gnmw" hidden><label for="gnm">आपका नाम</label><input type="text" id="gnm" maxlength="60" placeholder="जैसे: रीना"></div>
+<div id="gnmw" hidden><label for="gnm">आपका नाम</label><input type="text" id="gnm" maxlength="60" placeholder="जैसे: रीना"><label for="gph">मोबाइल नंबर (ज़रूरी)</label><input type="tel" id="gph" inputmode="numeric" maxlength="10" placeholder="10 अंक, जैसे 98XXXXXXXX"><label for="gem">ईमेल (अगर चाहें)</label><input type="email" id="gem" maxlength="100" placeholder="you@example.com"><div class="sub">🔒 फ़ोन और ईमेल सिर्फ़ डॉ. योगिता के पास रहेंगे — ज़रूरत पड़ने पर आपसे संपर्क के लिए। किसी और को नहीं दिए जाएँगे।</div></div>
 <label>आप कौन-सी गतिविधि करना चाहते हैं? (एक या दोनों)</label>
 <div id="actsR"></div>
 <label for="dur">आप यह गतिविधि कितने दिन करेंगे?</label><select id="dur"><option value="30">30 दिन</option><option value="45">45 दिन</option><option value="60">60 दिन</option><option value="90">90 दिन (3 महीने)</option><option value="180">6 महीने</option><option value="365">1 साल</option></select>
@@ -873,7 +873,7 @@ let TAB='today';
 function showTab(t){TAB=t;document.querySelectorAll('[data-tab]').forEach(x=>x.style.display=x.dataset.tab===t?'':'none');document.querySelectorAll('#bnav button').forEach(b=>b.className=b.dataset.tb===t?'on':'');$('nav').hidden=t!=='today';window.scrollTo(0,0)}
 function enter(d,pin){try{d.acts=(d.acts||[]).filter(k=>MODS[k])}catch(x){}ME=d;PIN=pin;E=d.entries;try{const ob=$('out');if(ob)ob.closest('section').hidden=/^G-/.test(d.code)}catch(x){}try{localStorage.setItem('vd',JSON.stringify({n:d.code,p:pin}))}catch(e){}
  $('login').hidden=true;$('app').hidden=false;$('bnav').hidden=false;try{$('helpb').hidden=false;lkCheck();$('freep').hidden=true}catch(x){}document.body.classList.add('in');showTab('today');render();remLink();run('saveLang',d.code,pin,LANG).catch(()=>{});if(!d.tests||!d.tests.pre)tOpen('pre');else tCard();voDraw();medDraw();WPEND=true;if(d.char&&d.char!==CH){CH=d.char;try{localStorage.setItem('vdch',CH)}catch(x){}}else if(!d.char&&CH)run('saveChar',d.code,pin,CH).catch(()=>{});$('ujuf').innerHTML=charSvg();hchDraw();chPick();const ad=ME.acts.every(k=>MODS[k].done(TODAY));if(ad&&isNight())uju('sleep');else{const fh=friendHello();uju('happy',tr(WELC[0])+' '+(fh||tr(GREET[CH||'sun'])),8000);if(fh&&VON)WFR=fh}WELP=true;frDraw()}
-$('go').onclick=async()=>{const n=$('nm').value.trim().toUpperCase(),p=$('pn').value.trim();$('go').disabled=true;$('lerr').textContent=''; if(GUEST){try{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rnd=k=>{const u=new Uint32Array(k);crypto.getRandomValues(u);return [...u]};const id='G-'+rnd(8).map(x=>A[x%A.length]).join(''),gp=rnd(4).map(x=>x%10).join('');enter(await run('guest',id,gp,$('gnm').value.trim(),$('ty').value,$('cs').checked,chosen('actsR'),$('dur').value),gp)}catch(e){$('lerr').textContent=errT(e)}$('go').disabled=false;return}
+$('go').onclick=async()=>{const n=$('nm').value.trim().toUpperCase(),p=$('pn').value.trim();$('go').disabled=true;$('lerr').textContent=''; if(GUEST){const gph=$('gph').value.replace(/\D/g,'').slice(-10),gem=$('gem').value.trim();if(!/^[6-9]\d{9}$/.test(gph)){$('lerr').textContent=tr('सही 10 अंकों का मोबाइल नंबर लिखें');$('go').disabled=false;try{$('gph').focus()}catch(x){}return}try{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',rnd=k=>{const u=new Uint32Array(k);crypto.getRandomValues(u);return [...u]};const id='G-'+rnd(8).map(x=>A[x%A.length]).join(''),gp=rnd(4).map(x=>x%10).join('');enter(await run('guest',id,gp,$('gnm').value.trim(),$('ty').value,$('cs').checked,chosen('actsR'),$('dur').value,gph,gem),gp)}catch(e){$('lerr').textContent=errT(e)}$('go').disabled=false;return}
  try{enter(reg?await run('register',n,p,$('ty').value,$('cs').checked,chosen('actsR'),$('dur').value):await run('load',n,p),p)}catch(e){$('lerr').textContent=errT(e)}
  $('go').disabled=false};
 $('out').onclick=()=>{try{localStorage.removeItem('vd')}catch(e){}const w=tr(BYE[Math.floor(Math.random()*BYE.length)]);if(CHON&&$('uju')){$('ujuf').innerHTML=charSvg();hchDraw();uju('happy',w,4000)}if(VON){chime();speak(w)}$('out').disabled=true;setTimeout(()=>location.reload(),VON||CHON?3800:0)};
@@ -1863,6 +1863,17 @@ document.addEventListener('click',e=>{
 function draw(){const lg=(typeof LANG!=='undefined'?LANG:'hi');if(lg!==last){last=lg;list()}doc();try{if(G('prres').innerHTML&&lg!=='hi'&&G('prres').dataset.s&&!(G('prc')&&G('prc').value))result()}catch(e){}}
 setTimeout(draw,300);let lm=null;setInterval(()=>{let me=null;try{me=ME}catch(e){}let dl=0;try{dl=Object.keys(DICT).length}catch(e){}const k=(me&&me.code||'')+'|'+(me&&me.pr?JSON.stringify(me.pr).length:0)+'|'+(typeof LANG!=='undefined'?LANG:'')+'|'+dl;if(k!==lm){lm=k;last='';draw()}},1500);
 })();
+/* ---- 📞 पुराने खातों से फ़ोन नंबर माँगना (एक बार) ---- */
+(function(){const G=id=>document.getElementById(id);let shown='';
+function ask(){let me=null;try{me=ME}catch(e){}const el=G('phask');if(!me||me.ph){if(el)el.remove();return}if(shown===me.code&&el)return;shown=me.code;
+ const app=G('app');if(!app)return;const d=el||document.createElement('section');d.id='phask';d.setAttribute('data-tab','today');
+ d.innerHTML='<h2>📞 '+esc(tr('अपना मोबाइल नंबर जोड़ें'))+'</h2><div class="sub">'+esc(tr('ज़रूरत पड़ने पर डॉ. योगिता आपसे संपर्क कर सकें, इसलिए यह ज़रूरी है। नंबर और ईमेल सिर्फ़ उनके पास रहेंगे।'))+'</div><label for="aph">'+esc(tr('मोबाइल नंबर (ज़रूरी)'))+'</label><input type="tel" id="aph" inputmode="numeric" maxlength="10"><label for="aem">'+esc(tr('ईमेल (अगर चाहें)'))+'</label><input type="email" id="aem" maxlength="100"><button class="ok" type="button" id="aphs" style="margin-top:8px">'+esc(tr('सेव करें'))+'</button><div class="sub" id="aphm"></div>';
+ if(!el){const first=app.querySelector('section[data-tab="today"]');if(first)first.before(d);else app.prepend(d)}}
+document.addEventListener('click',async e=>{if(!e.target.closest('#aphs'))return;let me=null;try{me=ME}catch(x){}if(!me)return;const ph=G('aph').value.replace(/\D/g,'').slice(-10),em=G('aem').value.trim(),m=G('aphm');
+ if(!/^[6-9]\d{9}$/.test(ph)){m.textContent=tr('सही 10 अंकों का मोबाइल नंबर लिखें');return}
+ e.target.disabled=true;m.textContent=tr('सेव हो रहा है…');try{await run('setContact',me.code,PIN,ph,em);me.ph=true;m.textContent=tr('सेव हो गया ✓');setTimeout(()=>{const x=G('phask');if(x)x.remove()},1500)}catch(x){e.target.disabled=false;m.textContent=String(x&&x.message||x)}});
+setInterval(ask,2000);})();
+
 setLang(LANG);
 }
 </script>
