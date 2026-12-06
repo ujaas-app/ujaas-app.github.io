@@ -1895,7 +1895,7 @@ document.addEventListener('click',e=>{
 const msg='🌿 *उजास — मेरी परेशानी*\n'+(me&&me.name?'👤 '+me.name+'\n':'')+'📅 '+dt+'\n\n🛡️ *सुरक्षा*\n'+sp(r.dataset.sf||'—')+'\n\n⏳ *समय:* '+(r.dataset.d||'—')+'\n😣 *मन की तकलीफ़:* '+(r.dataset.di||'—')+'\n📉 *रोज़ के काम पर असर:* '+(r.dataset.i||'—')+'\n\n💊 *दवा / नशा / शारीरिक*\n'+sp(r.dataset.mx||'—')+'\n\n📝 *चुने हुए लक्षण ('+syms.length+')*\n'+syms.map((x,i)=>'   '+(i+1)+'. '+x).join('\n')+'\n\n📋 *ऐप का नतीजा* _(पक्का निदान नहीं)_\n'+String(r.dataset.n||'—').split('\n').map(y=>'   • '+y).join('\n')+(G('prc')&&G('prc').value.trim()?'\n\n✍️ *वजह (क्लाइंट के शब्दों में):*\n'+G('prc').value.trim():'');
   window.open('https:\/\/wa.me/91'+ph+'?text='+encodeURIComponent(msg),'_blank');return}
  const sv=e.target.closest('#prsv');if(sv){let me=null;try{me=ME}catch(x){}if(!me)return;const r=G('prres'),af=G('praf');sv.disabled=true;af.innerHTML='<div class="sub">⏳ '+E(t('बन रही हैं…'))+'</div>';
-  run('pareshani',me.code,PIN,payload()).then(o=>{me.pr=o.pr;sv.disabled=false;
+  run('pareshani',me.code,PIN,payload()).then(o=>{me.pr=o.pr;sv.textContent='✅ '+t('सेव हो गया');
    af.innerHTML='<div class="sub">💾 '+E(t('सेव हो गया — डॉ. योगिता देख लेंगी।'))+'</div>'+(o.aff||[]).map(a=>'<div class="praff">💗 '+E(a)+'</div>').join('')+(o.aff&&o.aff.length?'<div class="sub">'+E(t('इन्हें दिन में 2-3 बार धीरे-धीरे ख़ुद से कहिए।'))+'</div>':'');
    if(o.risk&&!r.dataset.x){af.insertAdjacentHTML('afterbegin',helpCard(1))}doc()}).catch(x=>{sv.disabled=false;af.innerHTML='<div class="sub">'+E(String(x&&x.message||x))+'</div>'})}
 });
